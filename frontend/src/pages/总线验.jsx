@@ -18,6 +18,12 @@ export default function 总线验() {
             <div className="格项"><b>{v.开会话数}</b><span>开会话数</span></div>
             <div className="格项"><b>{v.有效租约数}</b><span>有效租约数</span></div>
           </div>
+          {v.冻结 && (
+            <p className={v.冻结.核对位 ? "通" : "断"}>
+              冻结面核对位 · {v.冻结.核对位 ? "通过" : "失败"} · 错码 {v.冻结.错码}
+              （冻结窗拒开 / 解冻清世代 / 滑杆丢弃 / 页眉维护窗）
+            </p>
+          )}
           {!!v.问题?.length && <pre className="码">{v.问题.join("\n")}</pre>}
         </>
       )}

@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS 总线台 (
   占用态 TEXT NOT NULL DEFAULT '空闲',
   持有租约 TEXT NOT NULL DEFAULT '',
   冻结 TEXT NOT NULL DEFAULT '否',
+  冻结世代 INTEGER NOT NULL DEFAULT 0,
+  冻结记时 TEXT NOT NULL DEFAULT '',
   更新时 TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS 外设册 (
@@ -72,11 +74,24 @@ CREATE TABLE IF NOT EXISTS 冲突账 (
 );
 """
     )
+    from app.modules import 总线冻结写
+
+    总线冻结写.初始化(c)
 
 
 def 演示复位(c) -> dict:
     初始化(c)
-    for t in ("冲突账", "会话廊", "租约簿", "外设册", "总线台", "板卡册"):
+    for t in (
+        "冲突账",
+        "会话廊",
+        "租约簿",
+        "外设册",
+        "总线台",
+        "板卡册",
+        "冻结证",
+        "冻结差异账",
+        "拨杆闸",
+    ):
         c.execute(f"DELETE FROM {t}")
     ts = 现在()
     c.execute("INSERT INTO 板卡册(板号,名,入册时) VALUES(?,?,?)", ("板甲", "主控板甲", ts))
@@ -89,8 +104,8 @@ def 演示复位(c) -> dict:
     ]
     for 键, 板, 名, 协议 in buses:
         c.execute(
-            "INSERT INTO 总线台(总线键,板号,总线名,协议,占用态,持有租约,冻结,更新时) VALUES(?,?,?,?,?,?,?,?)",
-            (键, 板, 名, 协议, "空闲", "", "否", ts),
+            "INSERT INTO 总线台(总线键,板号,总线名,协议,占用态,持有租约,冻结,冻结世代,冻结记时,更新时) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (键, 板, 名, 协议, "空闲", "", "否", 0, "", ts),
         )
     peri = [
         ("外设闪存", "板甲", "板甲:SPI0", "片外闪存", "0x00"),
@@ -132,8 +147,14 @@ def 开会话(c, 外设号: str, 幂等键: str = "") -> dict:
     bus = c.execute("SELECT * FROM 总线台 WHERE 总线键=?", (p["总线键"],)).fetchone()
     if not bus:
         raise 闩异常("总线不存在")
-    if bus["冻结"] == "是":
-        raise 闩异常("总线已冻结")
+    # 冻结面：维护窗内开写整拒；占线成功不得空加。
+    from app.modules import 总线冻结写
+
+    try:
+        闸 = 总线冻结写.开写闸(c, p["总线键"])
+    except 总线冻结写.冻结异常 as e:
+        c.rollback()
+        raise 闩异常(str(e)) from e
     if bus["占用态"] == "占用" and bus["持有租约"]:
         会话号 = 新号("会话")
         冲突号 = 新号("冲突")
@@ -151,9 +172,15 @@ def 开会话(c, 外设号: str, 幂等键: str = "") -> dict:
     ts = 现在()
     会话号 = 新号("会话")
     租约号 = 新号("租约")
+    # 冻结世代入键：租约世代严格递增，解冻后再开必得新号新世代。
+    基数 = int(bus["冻结世代"]) if bus["冻结世代"] is not None else 0
+    最高 = c.execute(
+        "SELECT COALESCE(MAX(世代),0) FROM 租约簿 WHERE 总线键=?", (p["总线键"],)
+    ).fetchone()[0]
+    世代 = max(int(最高), 基数) + 1
     c.execute(
         "INSERT INTO 租约簿(租约号,总线键,持有会话,世代,态,开时,释时) VALUES(?,?,?,?,?,?,?)",
-        (租约号, p["总线键"], 会话号, 1, "有效", ts, ""),
+        (租约号, p["总线键"], 会话号, 世代, "有效", ts, ""),
     )
     c.execute(
         "INSERT INTO 会话廊(会话号,外设号,总线键,租约号,态,幂等键,开时,关时) VALUES(?,?,?,?,?,?,?,?)",
@@ -169,6 +196,8 @@ def 开会话(c, 外设号: str, 幂等键: str = "") -> dict:
         "租约号": 租约号,
         "总线键": p["总线键"],
         "态": "开",
+        "世代": 世代,
+        "冻结缺口": 闸["缺口"],
     }
 
 

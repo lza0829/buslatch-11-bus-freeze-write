@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.db import 连接
-from app.modules import 总线外设闩
+from app.modules import 总线外设闩, 总线冻结写
 
 api = APIRouter()
 
@@ -136,6 +136,55 @@ def 演示占线():
 def 总线验():
     c = 连接()
     try:
-        return 总线外设闩.核证(c)
+        v = 总线外设闩.核证(c)
+        f = 总线冻结写.核证(c)
+        v["冻结"] = f
+        v["核对位"] = bool(v["核对位"]) and bool(f["核对位"])
+        v["问题"] = list(v["问题"]) + list(f["问题"])
+        return v
+    finally:
+        c.close()
+
+
+# ── 维护窗冻结台 ────────────────────────────────────────────────────────
+
+
+class 拨杆入(BaseModel):
+    总线键: str
+    动作: str
+
+
+@api.get("/冻结台")
+def 冻结台():
+    """冻结台页眉「维护窗」只读；列出各总线徽章与可开灯。"""
+    c = 连接()
+    try:
+        rows = [行(r) for r in c.execute("SELECT * FROM 总线台 ORDER BY 总线键").fetchall()]
+        for r in rows:
+            try:
+                r.update(总线冻结写.缺口灯(c, r["总线键"]))
+            except 总线冻结写.冻结异常:
+                pass
+        return {"页眉": "维护窗", "只读": True, "总线": rows}
+    finally:
+        c.close()
+
+
+@api.post("/冻结台/拨杆")
+def 冻结台拨杆(body: 拨杆入):
+    c = 连接()
+    try:
+        return 总线冻结写.拨杆(c, body.总线键, body.动作)
+    except 总线冻结写.冻结异常 as e:
+        raise HTTPException(409, str(e)) from e
+    finally:
+        c.close()
+
+
+@api.get("/冻结台/核证")
+def 冻结台核证():
+    c = 连接()
+    try:
+        return 总线冻结写.核证(c)
     finally:
         c.close()

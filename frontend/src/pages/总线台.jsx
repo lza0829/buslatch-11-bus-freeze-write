@@ -10,6 +10,7 @@ export default function 总线台() {
     <div>
       <h1 className="题">总线台</h1>
       <p className="述">每条总线的协议、占用态与持有租约。占用绿必须能对上有效租约。</p>
+      <p className="述">冻结列「是」即维护窗蓝徽已亮；冻结世代为同票冻结证据号。</p>
       <div className="行"><button className="次" onClick={reload}>刷新</button></div>
       <Table rows={rows} />
     </div>

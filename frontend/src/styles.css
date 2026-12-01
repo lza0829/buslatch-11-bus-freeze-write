@@ -308,3 +308,86 @@ button.主钮:hover { filter: brightness(1.05); }
   .导内 { padding: 0 0.6rem; }
   .横导 a { padding: 0.75rem 0.7rem 0.65rem; font-size: 0.88rem; }
 }
+
+/* ── 维护窗冻结台 ─────────────────────────────────────────── */
+.维护窗页眉 {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.42em;
+  color: #1f5fae;
+  margin: 0 0 0.35rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid #1f5fae;
+  display: inline-block;
+  user-select: none;
+}
+.冻灯排 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.7rem;
+  margin: 0.6rem 0 1.4rem;
+}
+.冻灯卡 {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 5px solid #1f5fae;
+  padding: 0.75rem 0.85rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.冻灯键 {
+  font-family: var(--display);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--inksoft);
+}
+.冻灯条 {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+}
+.徽章蓝 {
+  background: #1f5fae;
+  color: #f6f1e8;
+  padding: 0.12rem 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.徽章灭 {
+  background: #d8d0c2;
+  color: var(--mute);
+  padding: 0.12rem 0.5rem;
+  letter-spacing: 0.08em;
+}
+.占用红 {
+  color: var(--bad);
+  border: 1px solid var(--bad);
+  padding: 0.08rem 0.45rem;
+  font-weight: 600;
+}
+.占用青 {
+  color: var(--ok);
+  border: 1px solid var(--ok);
+  padding: 0.08rem 0.45rem;
+}
+.可开红 {
+  font-family: var(--display);
+  font-weight: 800;
+  color: var(--bad);
+  letter-spacing: 0.06em;
+}
+.可开绿 {
+  font-family: var(--display);
+  font-weight: 800;
+  color: var(--ok);
+  letter-spacing: 0.06em;
+}
+.冻灯小 { font-size: 0.72rem; color: var(--mute); }
+.选 {
+  font-family: var(--body);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.55rem 0.7rem;
+}

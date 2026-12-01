@@ -22,6 +22,7 @@ export default function 会话廊() {
     <div>
       <h1 className="题">会话廊</h1>
       <p className="述">开会话占租约；同总线第二开应失败并记冲突。关闭须同票释租。</p>
+      <p className="述">维护窗冻结期内开写一律回包「总线已冻结」，不得落成新开会话。</p>
       {err && <pre className="码">{err}</pre>}
       <div className="行">
         <input value={外设号} onChange={(e) => set外设号(e.target.value)} style={{ background: "#0d1b26", color: "#d8e8ef", border: "1px solid #1c3342", padding: "0.45rem 0.6rem" }} />
